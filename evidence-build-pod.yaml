@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: evidence-dev-build
+spec:
+  containers:
+    - name: evidence-dev
+      # Uses the full image for reliable execution and build tools (Python/gcc for sqlite3)
+      image: `evidencedev/devenv:latest` 
+      
+      command: [`/bin/bash`]
+      # COMMAND: Forces a full npm install every time. Use for setup and maintenance.
+      args: 
+        - `-c`
+        - `npm install && npm run sources && npm run dev -- --host 0.0.0.0`
+      
+      workingDir: `/evidence-workspace` 
+      
+      ports:
+        - containerPort: 3000
+          hostPort: 3000
+          
+      volumeMounts:
+        - name: project-data
+          mountPath: `/evidence-workspace`
+  volumes:
+    - name: project-data
+      hostPath:
+        # NOTE: Update this path if you change projects
+        path: `/home/jmk/Repositories/car-tco-evidence`
+        type: Directory
+        selinuxRelabel: `shared`
